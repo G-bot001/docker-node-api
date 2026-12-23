@@ -27,7 +27,7 @@ jobs:
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             aquasec/trivy:0.77.0 image \
-            --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
             node-api:${{ github.sha }}
 
       - name: Run container
