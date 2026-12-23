@@ -16,6 +16,20 @@ jobs:
       - name: Build Docker image
         run: docker build -t node-api:${{ github.sha }} .
 
+              - name: Trivy report (HIGH and CRITICAL)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:v0.77.0 image \
+            --severity HIGH,CRITICAL --ignore-unfixed \
+            node-api:${{ github.sha }}
+
+      - name: Trivy gate (fail on CRITICAL)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:v0.77.0 image \
+            --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            node-api:${{ github.sha }}
+
       - name: Run container
         run: docker run -d -p 3000:3000 --name api node-api:${{ github.sha }}
 
